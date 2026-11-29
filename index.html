@@ -1454,6 +1454,14 @@ function glyphSvg(key, color) {
   return `<svg viewBox="0 0 24 24">${build(color, shade(color, 0.55), shade(color, 1.4))}</svg>`;
 }
 
+function gameUrl(x, y) {
+  const ew = x >= 0 ? "E" : "W";
+  const ns = y <= 0 ? "N" : "S";
+  const eastWest = String(Math.abs(x)).padStart(5, "0");
+  const northSouth = String(Math.abs(y)).padStart(5, "0");
+  return `https://www.landsoflords.com/map/${eastWest}${ew}${northSouth}${ns}`;
+}
+
 function formatCoords(x, y) {
   const ew = x >= 0 ? "E" : "W";
   // В Lands of Lords север хранится как отрицательный Y.
@@ -2905,7 +2913,7 @@ canvas.addEventListener("dblclick", (e) => {
   if (mapTools.tool !== "pan") { e.preventDefault(); return; }
   const rect = canvas.getBoundingClientRect();
   const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-  window.open(`https://www.landsoflords.com/map/${formatCoords(Math.floor(wx), Math.floor(wy))}`, "_blank", "noopener");
+  window.open(gameUrl(Math.floor(wx), Math.floor(wy)), "_blank", "noopener");
 });
 
 canvas.addEventListener("mousemove", (e) => {
@@ -3508,7 +3516,7 @@ const mapTools = (() => {
     const wall=wallByCoord.get(picked.x+','+picked.y); if(wall) fields.push([tr('Укрепление','Fortification'),MAP_DATA.wallTypes[wall]||wall]);
     fields.push([tr('Снимок','Snapshot'),MAP_DATA.generatedAt]);
     if(date) fields.push([tr('Проверка клетки','Cell checked'),String(date)]);
-    $('objectCard').innerHTML=`<button class="close-card" id="closeCard" aria-label="${label('close')}">×</button><h3>${esc(r?.name || (mt?typeFullName(mt):label('noData')))}</h3><dl>${fields.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${!date?`<p class="muted">${tr('Дата проверки отдельной клетки в снимке не указана.','This snapshot has no individual cell check time.')}</p>`:''}<div class="button-row"><a target="_blank" rel="noopener" href="https://www.landsoflords.com/map/${formatCoords(picked.x,picked.y)}">${label('openGame')}</a><button id="copyCoords">${label('copyCoords')}</button><button id="copyGameLink">${label('copyGame')}</button><button id="shareObject">${label('share')}</button><button id="savePlace">${label('savePlace')}</button><button id="useReference">${label('reference')}</button></div>`;
+    $('objectCard').innerHTML=`<button class="close-card" id="closeCard" aria-label="${label('close')}">×</button><h3>${esc(r?.name || (mt?typeFullName(mt):label('noData')))}</h3><dl>${fields.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${!date?`<p class="muted">${tr('Дата проверки отдельной клетки в снимке не указана.','This snapshot has no individual cell check time.')}</p>`:''}<div class="button-row"><a target="_blank" rel="noopener" href="${gameUrl(picked.x,picked.y)}">${label('openGame')}</a><button id="copyCoords">${label('copyCoords')}</button><button id="copyGameLink">${label('copyGame')}</button><button id="shareObject">${label('share')}</button><button id="savePlace">${label('savePlace')}</button><button id="useReference">${label('reference')}</button></div>`;
     const wasHidden=$('objectCard').hidden;
     $('objectCard').hidden=false;
     const cardKey=picked.x+','+picked.y;
@@ -3635,7 +3643,6 @@ const mapTools = (() => {
     results.sort((a,b)=>filter.sort==='quality'?b.p[3]-a.p[3]||a.distance-b.distance:a.distance-b.distance);resultSet=new Set(results.map(r=>pointKey(r.p)));resourceLimit=80;state.resourceFilterActive=true;state.plant=null;selected=null;selectedOwnerKey=null;picked=null;$('objectCard').hidden=true;
     setMode('terrain');renderResourceResults();updateLegendActive();
   }
-  const gameUrl=(x,y)=>'https://www.landsoflords.com/map/'+String(Math.abs(x)).padStart(5,'0')+(x>=0?'E':'W')+String(Math.abs(y)).padStart(5,'0')+(y<=0?'N':'S');
   function buildListOptions() {
     const cur=$('listType').value, opt=(v,n)=>`<option value="${esc(v)}">${esc(n)}</option>`;
     const plants=window.getPlantData?window.getPlantData():{};
