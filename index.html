@@ -1454,19 +1454,19 @@ function glyphSvg(key, color) {
   return `<svg viewBox="0 0 24 24">${build(color, shade(color, 0.55), shade(color, 1.4))}</svg>`;
 }
 
+function formatCoords(x, y) {
+  const ew = x >= 0 ? "E" : "W";
+  // В Lands of Lords север хранится как отрицательный Y.
+  const ns = y <= 0 ? "N" : "S";
+  return `${Math.abs(x)}${ew}${Math.abs(y)}${ns}`;
+}
+
 function gameUrl(x, y) {
   const ew = x >= 0 ? "E" : "W";
   const ns = y <= 0 ? "N" : "S";
   const eastWest = String(Math.abs(x)).padStart(5, "0");
   const northSouth = String(Math.abs(y)).padStart(5, "0");
   return `https://www.landsoflords.com/map/${eastWest}${ew}${northSouth}${ns}`;
-}
-
-function formatCoords(x, y) {
-  const ew = x >= 0 ? "E" : "W";
-  // В Lands of Lords север хранится как отрицательный Y.
-  const ns = y <= 0 ? "N" : "S";
-  return `${Math.abs(x)}${ew}${Math.abs(y)}${ns}`;
 }
 
 const layersCard = document.getElementById("layersCard");
@@ -2036,7 +2036,7 @@ function isRoadType(t) { return ROAD_TYPES.has(t) || t.endsWith("strt") || t.end
 // скану клетка свободна (p[4] === 0, владельца нет).
 let abandonedCache = {};
 // Число брошенных, посчитанное при сборке (build_site.py) — подпись слоя видна до загрузки buildings.
-const ABANDONED_COUNTS = {"orentia": 559, "corentis": 0, "palmaris": 8043};
+const ABANDONED_COUNTS = {"orentia": 1179, "corentis": 0, "palmaris": 8043};
 function abandonedCells() {
   const key = ALL_DATA.continents[currentContinentIdx].key;
   if (abandonedCache[key]) return abandonedCache[key];
