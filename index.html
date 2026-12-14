@@ -1846,8 +1846,11 @@ function drawFortStrip(ctx, sx, sy, size, family, hasBefore, hasAfter, isGate) {
   }
   // Rounded stub on any capped end so a run that stops here reads as
   // finished rather than sliced off mid-block.
-  const capBefore = horizontal ? !hasBefore : !hasBefore;
-  const capAfter = horizontal ? !hasAfter : !hasAfter;
+  // С картинкой (textured) закруглённые заглушки не нужны: готовая картинка
+  // сама заканчивается ровно, а залитые кружки выглядели как серые/оранжевые
+  // пятна по краям каждого отрезка.
+  const capBefore = !textured && !hasBefore;
+  const capAfter = !textured && !hasAfter;
   const midX = (x0 + x1) / 2, midY = (y0 + y1) / 2;
   if (capBefore) {
     ctx.beginPath();
@@ -1901,7 +1904,8 @@ function drawWalls(viewW, viewH, size, dim) {
   ctx.globalAlpha = dim ? 0.25 : 1;
   ctx.lineCap = "round";
   const showIcons = size >= WALL_ICON_MIN_SIZE;
-  const pointIconSize = Math.max(24, Math.min(36, size * 1.5));
+  // Башни/форты растут вместе с клеткой (раньше потолок 36px делал их крошечными при сильном зуме).
+  const pointIconSize = Math.max(24, Math.min(110, size * 0.9));
   // redkeep's detailed dark-red art loses all internal contrast at the
   // shared point-icon size (crenellations blur into a red blob, easy to
   // mistake for something else) — it's also the rarest/most significant
